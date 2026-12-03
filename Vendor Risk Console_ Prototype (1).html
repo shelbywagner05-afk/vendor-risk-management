@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vendor Risk Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f8;--surface:#fff;--ink:#16212b;--muted:#5a6877;--line:#d9e0e7;--soft:#eef2f5;--brand:#2a5f7a;--brand-ink:#fff;--brand-hover:#234f66;--focus:#2a5f7a;--danger:#b3261e;--danger-bg:#fbe9e7;--ok:#1f7a4d;--ok-bg:#e4f4ec;--high:#b3261e;--high-bg:#fbe9e7;--med:#9a6a00;--med-bg:#fdf1d6;--low:#1f7a4d;--low-bg:#e4f4ec;--bh:#c9423a;--bm:#d9a02b;--bl:#2f9a68;--na:#e9edf1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a22;--surface:#16242f;--ink:#e8eef3;--muted:#9fb0be;--line:#2b3d4b;--soft:#1c2d3a;--brand:#5ea6c8;--brand-ink:#0b1a23;--brand-hover:#7bb9d6;--focus:#7bb9d6;--danger:#ff8a80;--danger-bg:#3a1f1d;--ok:#6fd0a0;--ok-bg:#173126;--high:#ff8a80;--high-bg:#3a1f1d;--med:#f0c35a;--med-bg:#3a2f14;--low:#6fd0a0;--low-bg:#173126;--bh:#e0605a;--bm:#e0a63a;--bl:#4fb383;--na:#233644;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a22;--surface:#16242f;--ink:#e8eef3;--muted:#9fb0be;--line:#2b3d4b;--soft:#1c2d3a;--brand:#5ea6c8;--brand-ink:#0b1a23;--brand-hover:#7bb9d6;--focus:#7bb9d6;--danger:#ff8a80;--danger-bg:#3a1f1d;--ok:#6fd0a0;--ok-bg:#173126;--high:#ff8a80;--high-bg:#3a1f1d;--med:#f0c35a;--med-bg:#3a2f14;--low:#6fd0a0;--low-bg:#173126;--bh:#e0605a;--bm:#e0a63a;--bl:#4fb383;--na:#233644;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+h1{margin:0 0 4px;font-size:28px;line-height:1.2;font-weight:600;outline:none}
+h2{margin:0 0 14px;font-size:16px;font-weight:600}
+.sub{margin:0;color:var(--muted)}
+.btn{height:42px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:500}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:600}
+.btn.primary:hover{background:var(--brand-hover)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.logo{width:34px;height:34px;border-radius:8px;background:#2a5f7a;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;flex:none}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600}
+.badge{display:inline-block;padding:3px 12px;border-radius:14px;font-size:13px;font-weight:500;white-space:nowrap}
+.b-High{background:var(--high-bg);color:var(--high)}.b-Medium{background:var(--med-bg);color:var(--med)}.b-Low{background:var(--low-bg);color:var(--low)}.b-None{background:var(--na);color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px}
+
+/* Login */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+#login .box{width:100%;max-width:400px}
+#login .brand{margin-bottom:28px}
+.field{margin-bottom:18px}
+label.l{display:block;font-weight:500;font-size:14px;margin-bottom:6px}
+.in{width:100%;height:48px;padding:0 14px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.in:focus-visible{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 25%,transparent)}
+.in[aria-invalid="true"]{border-color:var(--danger)}
+.err{color:var(--danger);font-size:14px;margin:6px 0 0}.err:empty{display:none}
+.banner{border-radius:8px;padding:12px 14px;font-size:14px;margin-bottom:18px;background:var(--danger-bg);color:var(--danger)}
+.banner.ok{background:var(--ok-bg);color:var(--ok)}
+.hint{margin:20px 0 0;font-size:14px;color:var(--muted)}
+#login .btn{width:100%;height:48px}
+
+/* App shell */
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:14px}
+.link{background:none;border:0;color:var(--brand);font-weight:500;padding:0}.link:hover{text-decoration:underline}
+main{max-width:1100px;margin:0 auto;padding:32px 24px 64px}
+.head{margin-bottom:24px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;border-left-width:4px}
+.stat .n{font-size:32px;font-weight:600;line-height:1.1}.stat .t{color:var(--muted);font-size:14px;margin-top:4px}
+.stat.h{border-left-color:var(--bh)}.stat.m{border-left-color:var(--bm)}.stat.lo{border-left-color:var(--bl)}.stat.all{border-left-color:var(--brand)}
+.tw{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+tr:last-child td{border-bottom:0}th{color:var(--muted);font-weight:500;white-space:nowrap}
+tbody tr:hover{background:var(--soft)}
+.vn{font-weight:600;font-size:15px}
+.score{display:flex;align-items:center;gap:12px;min-width:140px}.score b{width:26px;font-size:15px}
+.track{flex:1;height:6px;border-radius:3px;background:var(--na);overflow:hidden}.track i{display:block;height:100%;border-radius:3px}
+td.r,th.r{text-align:right}
+
+/* Assessment */
+.back{margin-bottom:16px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 14px;min-width:0}
+.q legend{padding:0;font-weight:500;float:left;width:100%;margin-bottom:12px}
+.q legend small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;clear:both}
+.opts label{position:relative}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:block;min-width:104px;text-align:center;padding:9px 16px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:500;background:var(--surface)}
+.opts input:hover+span{background:var(--soft)}
+.opts input:checked+span{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.opts input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
+.live{position:sticky;bottom:0;margin-top:20px;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;box-shadow:0 -8px 24px -12px rgba(0,0,0,.25)}
+.live .meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.live .meta b{font-size:22px;color:var(--ink)}
+
+/* Results */
+.res{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:16px;margin-bottom:16px}
+.big{font-size:64px;line-height:1;font-weight:600;margin:6px 0 10px}.big small{font-size:20px;color:var(--muted);font-weight:400}
+.gauge{position:relative;height:10px;border-radius:5px;margin:22px 0 8px;background:linear-gradient(90deg,var(--bl) 0 33%,var(--bm) 33% 66%,var(--bh) 66% 100%)}
+.gauge i{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:var(--ink);transform:translateX(-2px);box-shadow:0 0 0 2px var(--surface)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.cat{display:grid;grid-template-columns:110px 1fr 36px;align-items:center;gap:14px;margin-bottom:12px;font-size:14px}
+.cat b{text-align:right}
+.recs{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.recs li{display:flex;gap:12px}.recs li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--brand);margin-top:9px}
+.recs .gap{font-weight:500}.recs .why{display:block;color:var(--muted);font-size:14px;font-weight:400}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.res{grid-template-columns:1fr}main{padding:24px 16px 56px}.bar{padding:12px 16px}}
+</style>
+</head>
+<body>
+
+<section id="login" aria-labelledby="lt">
+  <div class="box">
+    <div class="brand"><span class="logo">VR</span>Vendor Risk Console</div>
+    <h1 id="lt">Sign in</h1>
+    <p class="sub" style="margin-bottom:24px">Use your account to view vendors and risk assessments.</p>
+    <div class="banner" id="lerr" role="alert" hidden></div>
+    <form id="lform" novalidate>
+      <div class="field"><label class="l" for="u">Username</label><input class="in" id="u" autocomplete="username" autocapitalize="none" spellcheck="false"><p class="err" id="ue"></p></div>
+      <div class="field"><label class="l" for="p">Password</label><input class="in" id="p" type="password" autocomplete="current-password"><p class="err" id="pe"></p></div>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+    <p class="hint">Demo account: <b>analyst1</b> / <b>demo123</b>. Everything runs in your browser; nothing is sent to a server.</p>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="top"><div class="bar">
+    <div class="brand"><span class="logo">VR</span>Vendor Risk Console</div>
+    <div class="who"><span>analyst1</span><button class="link" id="logout">Log out</button></div>
+  </div></header>
+  <main>
+    <section id="dash" hidden>
+      <div class="head"><h1 tabindex="-1">Vendor dashboard</h1><p class="sub" id="dsub"></p></div>
+      <div class="banner ok" id="saved" role="status" hidden></div>
+      <div class="stats" id="stats"></div>
+      <div class="tw"><table>
+        <thead><tr><th>Vendor name</th><th>Category</th><th>Risk score</th><th>Risk level</th><th class="r"><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </section>
+
+    <section id="assess" hidden>
+      <button class="link back" id="cancel">Back to dashboard</button>
+      <div class="head"><h1 tabindex="-1" id="at"></h1><p class="sub">Answer all 10 questions. Yes means the control is in place, so it lowers risk.</p></div>
+      <form id="qform" novalidate></form>
+      <div class="live" id="live"></div>
+    </section>
+
+    <section id="results" hidden>
+      <div class="head"><h1 tabindex="-1" id="rt"></h1><p class="sub">Assessment complete. The vendor’s dashboard entry has been updated.</p></div>
+      <div class="res">
+        <div class="card"><h2>Risk score</h2><div class="big" id="rs"></div><span id="rl"></span>
+          <div class="gauge" aria-hidden="true"><i id="mk"></i></div>
+          <div class="scale" aria-hidden="true"><span>0 Low</span><span>34 Medium</span><span>67 High</span><span>100</span></div></div>
+        <div class="card"><h2>Score by category</h2><div id="cats"></div></div>
+      </div>
+      <div class="card"><h2>Recommendations</h2><ul class="recs" id="recs"></ul>
+        <div class="acts"><button class="btn primary" id="done">Back to dashboard</button><button class="btn" id="redo">Reassess this vendor</button></div></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var vendors=[
+    {id:1,name:"Atlas Payment Processing",cat:"Payments",score:82},
+    {id:2,name:"Continental HR Solutions",cat:"HR and payroll",score:55},
+    {id:3,name:"Northwind Data Partners",cat:"Data analytics",score:28},
+    {id:4,name:"Meridian Cloud Services",cat:"Cloud hosting",score:null},
+    {id:5,name:"Summit Logistics",cat:"Logistics",score:47},
+    {id:6,name:"Harbor Legal Group",cat:"Legal",score:18}
+  ];
+  // w = weight (1-5). Yes = 0 risk points, Partially = 5, No = 10.
+  var Q=[
+    {t:"Does the vendor hold a current SOC 2 or ISO 27001 certification?",c:"Security",w:5,r:"Request a current SOC 2 or ISO 27001 report, or a dated plan to certify."},
+    {t:"Does the vendor encrypt our data at rest and in transit?",c:"Security",w:5,r:"Require encryption at rest and in transit, and get written confirmation."},
+    {t:"Does the vendor require multi-factor authentication for staff who can access our data?",c:"Security",w:4,r:"Require multi-factor authentication for all vendor staff with access to our data."},
+    {t:"Has the vendor tested its incident response plan in the past year?",c:"Operational",w:4,r:"Ask for the incident response plan and evidence of a recent test."},
+    {t:"Does the contract require the vendor to notify us of a breach within 72 hours?",c:"Compliance",w:4,r:"Add a 72-hour breach notification clause at the next contract review."},
+    {t:"Does the vendor comply with the regulations that apply to our data (such as GDPR, HIPAA or PCI DSS)?",c:"Compliance",w:5,r:"Obtain compliance attestations for each regulation that applies to our data."},
+    {t:"Does the vendor have a business continuity and disaster recovery plan with defined recovery times?",c:"Operational",w:3,r:"Request the continuity plan and agree recovery time targets in the contract."},
+    {t:"Does the vendor run background checks and security training for its employees?",c:"Operational",w:2,r:"Ask for proof of employee screening and annual security training."},
+    {t:"Does the vendor review the security of its own subcontractors?",c:"Compliance",w:3,r:"Request the vendor’s subcontractor list and its review process."},
+    {t:"Is the vendor financially stable, with audited statements available?",c:"Financial",w:3,r:"Request recent audited financial statements and set a financial review date."}
+  ];
+  var PTS={Yes:0,Partially:5,No:10}, OPT=["Yes","Partially","No"];
+  var cur=null, ans=[], last=null;
+
+  function level(s){return s==null?"None":s<=33?"Low":s<=66?"Medium":"High"}
+  function calc(a){
+    var e=0,m=0; Q.forEach(function(q,i){ if(a[i]!=null){e+=q.w*PTS[a[i]];m+=q.w*10;} });
+    return m?Math.round(e/m*100):null;
+  }
+  function show(id){
+    ["dash","assess","results"].forEach(function(s){$(s).hidden=s!==id});
+    var h=$(id).querySelector("h1"); window.scrollTo(0,0); if(h)h.focus();
+  }
+
+  // ---- Login
+  function setErr(i,e,msg){$(e).textContent=msg||"";if(msg)$(i).setAttribute("aria-invalid","true");else $(i).removeAttribute("aria-invalid")}
+  $("lform").addEventListener("submit",function(e){
+    e.preventDefault(); $("lerr").hidden=true;
+    var u=$("u").value.trim(),p=$("p").value,bad=null;
+    setErr("u","ue",u?"":"Enter your username."); setErr("p","pe",p?"":"Enter your password.");
+    if(!u)bad=$("u"); else if(!p)bad=$("p");
+    if(bad){bad.focus();return}
+    if(u.toLowerCase()!=="analyst1"||p!=="demo123"){$("lerr").textContent="The username or password is incorrect. Try analyst1 and demo123.";$("lerr").hidden=false;return}
+    $("login").hidden=true;$("app").hidden=false;$("p").value="";renderDash();show("dash");
+  });
+  ["u","p"].forEach(function(i){$(i).addEventListener("input",function(){setErr(i,i==="u"?"ue":"pe","");$("lerr").hidden=true})});
+  $("logout").addEventListener("click",function(){$("app").hidden=true;$("login").hidden=false;$("u").focus()});
+
+  // ---- Dashboard
+  function renderDash(){
+    var n=function(l){return vendors.filter(function(v){return level(v.score)===l}).length};
+    var as=vendors.filter(function(v){return v.score!=null}).length;
+    $("dsub").textContent=vendors.length+" vendors \u00B7 "+as+" assessed";
+    $("stats").innerHTML=[["all",vendors.length,"Total vendors"],["h",n("High"),"High risk vendors"],["m",n("Medium"),"Medium risk vendors"],["lo",n("Low"),"Low risk vendors"]]
+      .map(function(s){return '<div class="stat '+s[0]+'"><div class="n">'+s[1]+'</div><div class="t">'+s[2]+'</div></div>'}).join("");
+    $("rows").innerHTML=vendors.map(function(v){
+      var l=level(v.score),c=l==="High"?"bh":l==="Medium"?"bm":"bl";
+      return '<tr><td class="vn">'+v.name+'</td><td>'+v.cat+'</td>'+
+        '<td><div class="score"><b>'+(v.score==null?"\u2013":v.score)+'</b><span class="track"><i style="width:'+(v.score||0)+'%;background:var(--'+c+')"></i></span></div></td>'+
+        '<td><span class="badge b-'+l+'">'+(l==="None"?"Not assessed":l)+'</span></td>'+
+        '<td class="r"><button class="btn'+(v.score==null?' primary':'')+'" data-id="'+v.id+'" aria-label="'+(v.score==null?'Assess':'Reassess')+' '+v.name+'">'+(v.score==null?'Assess':'Reassess')+'</button></td></tr>';
+    }).join("");
+  }
+  $("rows").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-id]"); if(!b)return;
+    start(vendors.filter(function(v){return v.id==b.dataset.id})[0]);
+  });
+
+  // ---- Assessment
+  function start(v){
+    cur=v; ans=Q.map(function(){return null}); $("saved").hidden=true;
+    $("at").textContent="Assess "+v.name;
+    $("qform").innerHTML=Q.map(function(q,i){
+      return '<fieldset class="q"><legend>'+(i+1)+'. '+q.t+'<small>'+q.c+'</small></legend><div class="opts">'+
+        OPT.map(function(o){return '<label><input type="radio" name="q'+i+'" value="'+o+'"><span>'+o+'</span></label>'}).join("")+'</div></fieldset>';
+    }).join("");
+    renderLive(); show("assess");
+  }
+  function renderLive(){
+    var k=ans.filter(function(a){return a!=null}).length,s=calc(ans),l=level(s);
+    $("live").innerHTML='<div class="meta"><span>'+k+' of 10 answered</span>'+
+      (k?'<span>Score so far <b>'+s+'</b></span><span class="badge b-'+l+'">'+l+' risk</span>':'')+'</div>'+
+      '<button class="btn primary" id="sub"'+(k<10?' disabled':'')+'>See results</button>';
+    $("sub").addEventListener("click",finish);
+  }
+  $("qform").addEventListener("change",function(e){
+    var m=/^q(\d+)$/.exec(e.target.name); if(!m)return;
+    ans[+m[1]]=e.target.value; renderLive();
+  });
+  $("qform").addEventListener("submit",function(e){e.preventDefault()});
+  $("cancel").addEventListener("click",function(){renderDash();show("dash")});
+
+  // ---- Results
+  function finish(){
+    var s=calc(ans),l=level(s); cur.score=s; last=cur;
+    $("rt").textContent=cur.name; $("rs").innerHTML=s+'<small> / 100</small>';
+    $("rl").className="badge b-"+l; $("rl").textContent=l+" risk";
+    $("mk").style.left=s+"%";
+    var cats={}; Q.forEach(function(q,i){var c=cats[q.c]||(cats[q.c]={e:0,m:0});c.e+=q.w*PTS[ans[i]];c.m+=q.w*10});
+    $("cats").innerHTML=Object.keys(cats).map(function(k){
+      var p=Math.round(cats[k].e/cats[k].m*100),cl=level(p),c=cl==="High"?"bh":cl==="Medium"?"bm":"bl";
+      return '<div class="cat"><span>'+k+'</span><span class="track"><i style="width:'+p+'%;background:var(--'+c+')"></i></span><b>'+p+'</b></div>';
+    }).join("");
+    var general={High:["Pause new data sharing with this vendor until the critical gaps below are closed.","Agree a written remediation plan with the vendor within 30 days and get executive sign-off to continue the relationship.","Reassess within 90 days."],
+      Medium:["Continue the relationship, and ask the vendor for evidence that the gaps below are being closed.","Review progress in 60 days and reassess within 6 months."],
+      Low:["Continue standard monitoring and keep the vendor’s contact and contract details current.","Reassess annually, or sooner if the vendor changes its services or has an incident."]}[l];
+    var gaps=Q.map(function(q,i){return {q:q,p:q.w*PTS[ans[i]],a:ans[i]}}).filter(function(g){return g.p>0}).sort(function(a,b){return b.p-a.p}).slice(0,4);
+    $("recs").innerHTML=general.map(function(t){return '<li><span class="gap">'+t+'</span></li>'}).join("")+
+      gaps.map(function(g){return '<li><span class="gap">'+g.q.r+'<span class="why">'+g.q.c+': answered '+g.a+'</span></span></li>'}).join("")+
+      (gaps.length?'':'<li><span class="gap">No control gaps were found in this assessment.</span></li>');
+    show("results");
+  }
+  $("done").addEventListener("click",function(){
+    renderDash(); $("saved").textContent="Assessment saved for "+last.name+": "+last.score+" ("+level(last.score)+" risk).";$("saved").hidden=false; show("dash");
+  });
+  $("redo").addEventListener("click",function(){start(last)});
+})();
+</script>
+</body>
+</html>
