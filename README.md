@@ -1,28 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vendor Risk Management Application</title>
-<style>
-:root{color-scheme:light dark;--bg:#fff;--ink:#16212b;--muted:#5a6877;--line:#d9e0e7;--soft:#f4f6f8;--brand:#2a5f7a}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1a22;--ink:#e8eef3;--muted:#9fb0be;--line:#2b3d4b;--soft:#16242f;--brand:#7bb9d6}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:860px;margin:0 auto;padding:40px 20px 64px}
-h1{font-size:32px;margin:0 0 8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-h2{font-size:24px;margin:36px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-h3{font-size:19px;margin:24px 0 8px}
-p,li{color:var(--ink)}
-code{background:var(--soft);padding:2px 6px;border-radius:5px;font-size:.9em}
-pre{background:var(--soft);padding:14px 16px;border-radius:8px;overflow-x:auto}pre code{padding:0;background:none}
-.tw{overflow-x:auto;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
-th{background:var(--soft)}
-img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
-a{color:var(--brand)}
-</style>
+
 </head>
 <body>
 <main>
